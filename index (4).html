@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secure Message Lab</title>
+<style>
+:root{
+  --bg:#07111f;--panel:#111e31;--panel2:#16253b;
+  --border:#273750;--text:#e5edf8;--muted:#9db0c9;
+  --cyan:#67e8f9;--blue:#60a5fa;--green:#4ade80;
+  --red:#fb7185;--purple:#c4b5fd
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;min-height:100vh
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+ width:250px;background:#0b1627;border-right:1px solid var(--border);
+ padding:25px 15px;flex-shrink:0
+}
+.logo{font-size:21px;font-weight:800;color:var(--cyan);padding:10px}
+.logo span{color:white}
+.tagline{font-size:12px;color:var(--muted);padding:0 10px 22px}
+.navbtn{
+ width:100%;display:flex;gap:12px;align-items:center;
+ padding:13px;border-radius:10px;border:0;background:transparent;
+ color:var(--muted);text-align:left;margin:4px 0
+}
+.navbtn:hover,.navbtn.active{background:var(--panel2);color:var(--cyan)}
+.sidebar-footer{
+ border-top:1px solid var(--border);margin-top:25px;padding:20px 10px;
+ color:var(--muted);font-size:12px;line-height:1.6
+}
+main{flex:1;padding:30px;max-width:1400px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.topbar h1{margin:0;font-size:27px}
+.topbar p{color:var(--muted);font-size:14px}
+.badge{
+ background:#123345;border:1px solid #25516b;color:var(--cyan);
+ border-radius:20px;padding:9px 14px;font-size:12px
+}
+.page{display:none}
+.page.active{display:block}
+.hero{
+ padding:30px;border-radius:18px;
+ background:linear-gradient(135deg,#132b45,#183d55,#142a43);
+ border:1px solid #31516b;margin:25px 0
+}
+.hero h2{font-size:27px;margin:0 0 12px}
+.hero p{color:#c2d3e8;line-height:1.7;max-width:700px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:22px;margin-bottom:18px
+}
+.card h2,.card h3{margin-top:0}
+.card h3{font-size:16px}
+.stat{font-size:28px;font-weight:800;color:var(--cyan)}
+.statlabel{color:var(--muted);font-size:13px;margin-top:8px}
+label{display:block;margin:17px 0 8px;font-size:14px;font-weight:700}
+input,textarea{
+ width:100%;padding:13px;background:#07111f;
+ border:1px solid var(--border);border-radius:10px;color:white;
+ outline:none
+}
+input:focus,textarea:focus{border-color:var(--cyan)}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+.output{
+ background:#07111f;border:1px solid var(--border);
+ padding:14px;border-radius:10px;min-height:65px;
+ white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5
+}
+.btn{
+ background:var(--cyan);color:#082032;border:0;
+ padding:12px 17px;border-radius:10px;font-weight:800;
+ margin:10px 5px 0 0
+}
+.btn:hover{filter:brightness(1.1)}
+.btn2{background:#263b56;color:var(--text)}
+.btn3{background:#164b38;color:#a7f3d0}
+.btn-danger{background:#4c2536;color:#fecdd3}
+.status{margin-top:12px;font-size:14px;line-height:1.5}
+.good{color:var(--green)}.bad{color:var(--red)}
+.muted{color:var(--muted)}
+.small{font-size:12px;line-height:1.6}
+.list{line-height:1.8;color:#cbd5e1}
+.concept{
+ border:1px solid var(--border);padding:18px;border-radius:12px;
+ background:#0d192a;margin-bottom:12px
+}
+.concept h3{color:var(--cyan)}
+.progress{
+ background:#26354b;height:9px;border-radius:20px;overflow:hidden
+}
+.progress div{height:100%;background:var(--cyan);width:0%}
+.quiz-option{
+ display:block;width:100%;padding:13px;margin:9px 0;
+ border:1px solid var(--border);background:#0b1727;
+ color:var(--text);border-radius:10px;text-align:left
+}
+.quiz-option:hover{border-color:var(--cyan)}
+.quiz-option.selected{border-color:var(--cyan);background:#123345}
+.quiz-option.correct{border-color:var(--green)}
+.quiz-option.wrong{border-color:var(--red)}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+.footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+.mobile-menu{display:none}
+@media(max-width:850px){
+ .app{display:block}
+ .sidebar{width:100%;border-right:0;border-bottom:1px solid var(--border)}
+ .sidebar-footer{display:none}
+ .navlist{display:flex;overflow:auto;gap:5px}
+ .navbtn{white-space:nowrap;width:auto}
+ main{padding:20px}
+ .grid3{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .grid{grid-template-columns:1fr}
+ .topbar{align-items:flex-start;flex-direction:column}
+ .hero{padding:20px}
+ .topbar h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">🔐 <span>Secure Message</span></div>
+  <div class="tagline">Interactive Cryptography Lab</div>
+  <div class="navlist">
+    <button class="navbtn active" data-page="dashboard">🏠 Dashboard</button>
+    <button class="navbtn" data-page="encrypt">🔒 Encryption Lab</button>
+    <button class="navbtn" data-page="decrypt">🔓 Decryption Lab</button>
+    <button class="navbtn" data-page="testing">🛡️ Security Testing</button>
+    <button class="navbtn" data-page="learn">📚 Learn Cryptography</button>
+    <button class="navbtn" data-page="quiz">🧠 Knowledge Quiz</button>
+  </div>
+  <div class="sidebar-footer">
+    <b>Artifact 4</b><br>
+    Secure Messaging Application<br><br>
+    Cryptography Project
+  </div>
+</aside>
+
+<main>
+<div class="topbar">
+  <div>
+    <h1 id="pageTitle">Dashboard</h1>
+    <p>Explore encryption, decryption and cryptographic security.</p>
+  </div>
+  <div class="badge">AES-256-GCM</div>
+</div>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+<div class="hero">
+<h2>Welcome to Secure Message Lab 🔐</h2>
+<p>
+Explore how cryptography protects digital communication.
+Encrypt your messages, decrypt ciphertext, test security
+and learn how modern cryptographic systems work.
+</p>
+<button class="btn" onclick="showPage('encrypt')">Start Encrypting →</button>
+</div>
+
+<div class="grid3">
+<div class="card">
+<div class="stat">AES-256</div>
+<div class="statlabel">Symmetric encryption algorithm</div>
+</div>
+<div class="card">
+<div class="stat">PBKDF2</div>
+<div class="statlabel">Password-based key derivation</div>
+</div>
+<div class="card">
+<div class="stat">GCM</div>
+<div class="statlabel">Encryption and authentication</div>
+</div>
+</div>
+
+<div class="card">
+<h2>🧪 Lab Activities</h2>
+<div class="grid">
+<div class="concept">
+<h3>🔒 Encrypt a message</h3>
+<p class="muted">Transform readable text into ciphertext.</p>
+<button class="btn" onclick="showPage('encrypt')">Open encryption</button>
+</div>
+<div class="concept">
+<h3>🔓 Decrypt a message</h3>
+<p class="muted">Recover original text using the correct password.</p>
+<button class="btn" onclick="showPage('decrypt')">Open decryption</button>
+</div>
+<div class="concept">
+<h3>🛡️ Test security</h3>
+<p class="muted">Test password failure and ciphertext tampering.</p>
+<button class="btn" onclick="showPage('testing')">Open security lab</button>
+</div>
+<div class="concept">
+<h3>🧠 Learn and quiz</h3>
+<p class="muted">Learn cryptographic concepts and test your knowledge.</p>
+<button class="btn" onclick="showPage('learn')">Start learning</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card">
+<h2>👩‍💻 Project Group Members</h2>
+<div class="grid">
+<div class="concept">
+<h3>👩 Ambreen Arif</h3>
+<p class="muted">Roll Number: BSM23-22</p>
+</div>
+<div class="concept">
+<h3>👩 Mubara Saleem</h3>
+<p class="muted">Roll Number: BSM23-33</p>
+</div>
+</div>
+</div>
+
+<h2>📌 Project objectives</h2>
+<ul class="list">
+<li>Understand symmetric encryption.</li>
+<li>Demonstrate AES-GCM encryption.</li>
+<li>Use password-based key derivation.</li>
+<li>Understand salt and initialization vectors.</li>
+<li>Test authentication and decryption failures.</li>
+<li>Explore cryptographic concepts interactively.</li>
+</ul>
+</div>
+</section>
+
+<!-- ENCRYPT -->
+<section class="page" id="encrypt">
+<div class="hero">
+<h2>🔒 Encryption Lab</h2>
+<p>Enter a message and password to convert plaintext into ciphertext.</p>
+</div>
+<div class="card">
+<label for="plain">Plaintext (original message)</label>
+<textarea id="plain" placeholder="Write your secret message here..."></textarea>
+<label for="encPassword">Secret password</label>
+<input id="encPassword" type="password" placeholder="Enter a strong password">
+<button class="btn" onclick="encrypt()">Encrypt message</button>
+<button class="btn btn2" onclick="clearEncrypt()">Clear</button>
+<div id="encStatus" class="status"></div>
+<hr>
+<label>Encrypted message (ciphertext)</label>
+<div id="cipherOutput" class="output">Ciphertext will appear here.</div>
+<button class="btn btn2" onclick="copyCipher()">Copy ciphertext</button>
+<button class="btn btn2" onclick="sendToDecrypt()">Send to Decryption Lab</button>
+<div class="small muted" style="margin-top:15px">
+Encryption is performed locally in your browser using Web Crypto API.
+</div>
+</div>
+</section>
+
+<!-- DECRYPT -->
+<section class="page" id="decrypt">
+<div class="hero">
+<h2>🔓 Decryption Lab</h2>
+<p>Paste ciphertext and enter the original password to recover the message.</p>
+</div>
+<div class="card">
+<label for="cipherInput">Ciphertext (encrypted message)</label>
+<textarea id="cipherInput" placeholder="Paste ciphertext JSON here..."></textarea>
+<label for="decPassword">Secret password</label>
+<input id="decPassword" type="password" placeholder="Enter the original password">
+<button class="btn" onclick="decrypt()">Decrypt message</button>
+<button class="btn btn2" onclick="clearDecrypt()">Clear</button>
+<div id="decStatus" class="status"></div>
+<hr>
+<label>Recovered plaintext</label>
+<div id="plainOutput" class="output">Your original message will appear here.</div>
+</div>
+</section>
+
+<!-- SECURITY TESTING -->
+<section class="page" id="testing">
+<div class="hero">
+<h2>🛡️ Security Testing Lab</h2>
+<p>Explore how authenticated encryption detects incorrect passwords and modified ciphertext.</p>
+</div>
+<div class="card">
+<h3>Test instructions</h3>
+<p class="muted">
+First encrypt a message in the Encryption Lab. Then use this lab
+to run demonstrations of incorrect-password and ciphertext-tampering tests.
+</p>
+<label for="testCipher">Ciphertext to test</label>
+<textarea id="testCipher" placeholder="Paste ciphertext JSON here..."></textarea>
+<label for="testPassword">Correct password</label>
+<input id="testPassword" type="password" placeholder="Enter the original password">
+<button class="btn" onclick="runTests()">Run security tests</button>
+<div id="testStatus" class="status"></div>
+<hr>
+<h3>Test results</h3>
+<div id="testResults" class="output">Test results will appear here.</div>
+</div>
+<div class="card">
+<h3>What do these tests demonstrate?</h3>
+<ul class="list">
+<li><b>Correct password:</b> The original message can be recovered.</li>
+<li><b>Wrong password:</b> Authentication fails, so plaintext is not returned.</li>
+<li><b>Tampering:</b> Modifying ciphertext causes authentication failure.</li>
+</ul>
+</div>
+</section>
+
+<!-- LEARN -->
+<section class="page" id="learn">
+<div class="hero">
+<h2>📚 Learn Cryptography</h2>
+<p>Explore the key concepts used in this secure messaging demonstration.</p>
+</div>
+<div class="concept">
+<h3>1. Cryptography</h3>
+<p>Cryptography is the science of protecting information by transforming it so that it cannot be easily understood by unauthorized people.</p>
+</div>
+<div class="concept">
+<h3>2. Plaintext</h3>
+<p>Plaintext is the original readable message before encryption.</p>
+<p class="small">Example: Hello, how are you?</p>
+</div>
+<div class="concept">
+<h3>3. Ciphertext</h3>
+<p>Ciphertext is the encrypted form of a message that appears unreadable without the correct key.</p>
+</div>
+<div class="concept">
+<h3>4. AES-256-GCM</h3>
+<p>AES is a symmetric encryption algorithm. AES-256 uses a 256-bit key. GCM is an authenticated encryption mode that provides confidentiality and integrity verification.</p>
+</div>
+<div class="concept">
+<h3>5. PBKDF2</h3>
+<p>PBKDF2 derives a cryptographic key from a password using a salt, a pseudorandom function and repeated iterations. This demonstration uses SHA-256 and 600,000 iterations.</p>
+</div>
+<div class="concept">
+<h3>6. Salt</h3>
+<p>A salt is random data used in password-based key derivation. It helps prevent identical passwords from producing identical derived keys across separate encryption operations.</p>
+</div>
+<div class="concept">
+<h3>7. Initialization Vector (IV)</h3>
+<p>An IV is a value used by the encryption mode. GCM requires a unique IV for every encryption operation under the same key. This demonstration generates a random 96-bit IV.</p>
+</div>
+<div class="concept">
+<h3>8. Authentication</h3>
+<p>Authenticated encryption helps detect modification of ciphertext or associated authentication data. If authentication fails, the decryption process does not release plaintext.</p>
+</div>
+<div class="concept">
+<h3>9. Symmetric encryption</h3>
+<p>Symmetric encryption uses the same cryptographic key to encrypt and decrypt data. In this demonstration, the key is derived from the password.</p>
+</div>
+<div class="concept">
+<h3>10. Web Crypto API</h3>
+<p>The Web Crypto API is a browser API that provides cryptographic operations. This project uses it to perform AES-GCM and PBKDF2 operations.</p>
+</div>
+</section>
+
+<!-- QUIZ -->
+<section class="page" id="quiz">
+<div class="hero">
+<h2>🧠 Cryptography Knowledge Quiz</h2>
+<p>Test your understanding of encryption, AES, PBKDF2, salt and IV.</p>
+</div>
+<div class="card">
+<div class="progress"><div id="quizProgress"></div></div>
+<p id="quizCount" class="muted">Question 1 of 5</p>
+<h3 id="question"></h3>
+<div id="options"></div>
+<div id="quizFeedback" class="status"></div>
+<button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none">Next question →</button>
+<button class="btn" id="restartBtn" onclick="restartQuiz()" style="display:none">Restart quiz</button>
+</div>
+<div class="card">
+<h3>Quiz Score</h3>
+<div class="stat" id="score">0 / 5</div>
+<div class="statlabel">Correct answers</div>
+</div>
+</section>
+
+<div class="footer">
+Secure Message Lab • Artifact 4 • Cryptography
+</div>
+</main>
+</div>
+
+<script>
+const enc=new TextEncoder();
+const dec=new TextDecoder();
+let lastCipher="";
+let quizIndex=0;
+let quizScore=0;
+let answered=false;
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  const btn=document.querySelector('[data-page="'+id+'"]');
+  if(btn)btn.classList.add("active");
+  const titles={
+    dashboard:"Dashboard",encrypt:"Encryption Lab",
+    decrypt:"Decryption Lab",testing:"Security Testing",
+    learn:"Learn Cryptography",quiz:"Knowledge Quiz"
+  };
+  document.getElementById("pageTitle").textContent=titles[id];
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".navbtn").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+function b64(bytes){
+ let s="";
+ bytes.forEach(x=>s+=String.fromCharCode(x));
+ return btoa(s);
+}
+function unb64(s){
+ const bin=atob(s);
+ return Uint8Array.from(bin,c=>c.charCodeAt(0));
+}
+async function derive(password,salt,iterations){
+ const material=await crypto.subtle.importKey(
+  "raw",enc.encode(password),"PBKDF2",false,["deriveKey"]
+ );
+ return crypto.subtle.deriveKey(
+  {name:"PBKDF2",salt:salt,iterations:iterations,hash:"SHA-256"},
+  material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]
+ );
+}
+function messagePayloadCheck(p){
+ return p&&p.version===1&&p.algorithm==="AES-256-GCM"&&
+ p.kdf==="PBKDF2-SHA256"&&p.iterations===600000;
+}
+async function encryptText(message,password){
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await derive(password,salt,600000);
+ const ct=await crypto.subtle.encrypt(
+  {name:"AES-GCM",iv:iv},key,enc.encode(message)
+ );
+ return {
+  version:1,algorithm:"AES-256-GCM",kdf:"PBKDF2-SHA256",
+  iterations:600000,salt:b64(salt),iv:b64(iv),
+  ciphertext:b64(new Uint8Array(ct))
+ };
+}
+async function decryptPayload(p,password){
+ if(!messagePayloadCheck(p))throw Error("Unsupported format");
+ const salt=unb64(p.salt),iv=unb64(p.iv),ct=unb64(p.ciphertext);
+ if(salt.length!==16||iv.length!==12||ct.length<16)
+  throw Error("Invalid data");
+ const key=await derive(password,salt,p.iterations);
+ const result=await crypto.subtle.decrypt(
+  {name:"AES-GCM",iv:iv},key,ct
+ );
+ return dec.decode(result);
+}
+function setStatus(id,text,ok){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.className="status "+(ok?"good":"bad");
+}
+
+async function encrypt(){
+ const msg=document.getElementById("plain").value;
+ const pw=document.getElementById("encPassword").value;
+ if(!msg||!pw){setStatus("encStatus","Enter a message and password.",false);return}
+ if(pw.length<8){setStatus("encStatus","Use a password of at least 8 characters for this demo.",false);return}
+ try{
+  const p=await encryptText(msg,pw);
+  lastCipher=JSON.stringify(p);
+  document.getElementById("cipherOutput").textContent=lastCipher;
+  document.getElementById("cipherInput").value=lastCipher;
+  document.getElementById("testCipher").value=lastCipher;
+  setStatus("encStatus","Encryption successful. Ciphertext generated.",true);
+ }catch(e){
+  setStatus("encStatus","Encryption failed. Run this site on HTTPS or localhost.",false);
+ }
+}
+function clearEncrypt(){
+ document.getElementById("plain").value="";
+ document.getElementById("encPassword").value="";
+ document.getElementById("cipherOutput").textContent="Ciphertext will appear here.";
+ document.getElementById("encStatus").textContent="";
+}
+async function copyCipher(){
+ const t=document.getElementById("cipherOutput").textContent;
+ if(!t||t==="Ciphertext will appear here."){
+  setStatus("encStatus","Encrypt a message first.",false);return
+ }
+ try{
+  await navigator.clipboard.writeText(t);
+  setStatus("encStatus","Ciphertext copied to clipboard.",true);
+ }catch(e){
+  setStatus("encStatus","Clipboard unavailable. Select the ciphertext and copy manually.",false);
+ }
+}
+function sendToDecrypt(){
+ const t=document.getElementById("cipherOutput").textContent;
+ if(t&&t!=="Ciphertext will appear here."){
+  document.getElementById("cipherInput").value=t;
+  showPage("decrypt");
+ }
+}
+async function decrypt(){
+ const text=document.getElementById("cipherInput").value.trim();
+ const pw=document.getElementById("decPassword").value;
+ if(!text||!pw){setStatus("decStatus","Enter ciphertext and password.",false);return}
+ try{
+  const p=JSON.parse(text);
+  const result=await decryptPayload(p,pw);
+  document.getElementById("plainOutput").textContent=result;
+  setStatus("decStatus","Decryption successful. Original message recovered.",true);
+ }catch(e){
+  document.getElementById("plainOutput").textContent="Decryption unsuccessful.";
+  setStatus("decStatus","Incorrect password or invalid/modified ciphertext.",false);
+ }
+}
+function clearDecrypt(){
+ document.getElementById("cipherInput").value="";
+ document.getElementById("decPassword").value="";
+ document.getElementById("plainOutput").textContent="Your original message will appear here.";
+ document.getElementById("decStatus").textContent="";
+}
+async function runTests(){
+ const text=document.getElementById("testCipher").value.trim();
+ const pw=document.getElementById("testPassword").value;
+ const result=document.getElementById("testResults");
+ if(!text||!pw){
+  setStatus("testStatus","Enter ciphertext and correct password.",false);return
+ }
+ result.textContent="Running tests...";
+ try{
+  const p=JSON.parse(text);
+  const original=await decryptPayload(p,pw);
+  const test1="PASS: Correct password successfully recovered the original message.";
+
+  let wrongPassword="FAIL: Wrong password was accepted.";
+  try{
+   await decryptPayload(p,pw+"-wrong");
+  }catch(e){
+   wrongPassword="PASS: Incorrect password was rejected.";
+  }
+
+  let tamper="FAIL: Modified ciphertext was accepted.";
+  try{
+   const q=JSON.parse(JSON.stringify(p));
+   const bytes=unb64(q.ciphertext);
+   bytes[0]^=1;
+   q.ciphertext=b64(bytes);
+   await decryptPayload(q,pw);
+  }catch(e){
+   tamper="PASS: Modified ciphertext was rejected.";
+  }
+
+  result.textContent=
+   test1+"\n\n"+wrongPassword+"\n\n"+tamper+
+   "\n\nOriginal plaintext recovered during test: "+original;
+  setStatus("testStatus","Security tests completed.",true);
+ }catch(e){
+  result.textContent="Testing failed: invalid ciphertext or password.";
+  setStatus("testStatus","Testing failed. Check the ciphertext and password.",false);
+ }
+}
+
+/* QUIZ */
+const questions=[
+ {q:"What is AES?",opts:["A hashing algorithm","A symmetric encryption algorithm","A digital signature","A database"],a:1,ex:"AES is a symmetric encryption algorithm."},
+ {q:"What does AES-GCM provide?",opts:["Encryption only","Compression","Encryption and authentication","Password storage only"],a:2,ex:"GCM is an authenticated encryption mode."},
+ {q:"What is PBKDF2 used for?",opts:["Compressing files","Deriving keys from passwords","Creating websites","Deleting messages"],a:1,ex:"PBKDF2 derives cryptographic keys from passwords."},
+ {q:"Why is a salt used?",opts:["To make the message readable","To add random data to key derivation","To remove the password","To compress ciphertext"],a:1,ex:"Salt makes password-based derivation unique across uses."},
+ {q:"What happens if ciphertext is modified in AES-GCM?",opts:["It becomes plaintext","It is automatically repaired","Authentication fails","The password changes"],a:2,ex:"GCM authentication detects tampering and rejects decryption."}
+];
+function loadQuestion(){
+ answered=false;
+ const q=questions[quizIndex];
+ document.getElementById("quizCount").textContent="Question "+(quizIndex+1)+" of "+questions.length;
+ document.getElementById("quizProgress").style.width=((quizIndex)/questions.length*100)+"%";
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("quizFeedback").textContent="";
+ document.getElementById("nextBtn").style.display="none";
+ document.getElementById("restartBtn").style.display="none";
+ const opts=document.getElementById("options");
+ opts.innerHTML="";
+ q.opts.forEach((o,i)=>{
+  const b=document.createElement("button");
+  b.className="quiz-option";
+  b.textContent=o;
+  b.onclick=()=>answer(i,b);
+  opts.appendChild(b);
+ });
+ document.getElementById("score").textContent=quizScore+" / "+questions.length;
+}
+function answer(i,btn){
+ if(answered)return;
+ answered=true;
+ const q=questions[quizIndex];
+ document.querySelectorAll(".quiz-option").forEach(b=>b.disabled=true);
+ if(i===q.a){
+  quizScore++;
+  btn.classList.add("correct");
+  document.getElementById("quizFeedback").textContent="Correct! "+q.ex;
+  document.getElementById("quizFeedback").className="status good";
+ }else{
+  btn.classList.add("wrong");
+  document.querySelectorAll(".quiz-option")[q.a].classList.add("correct");
+  document.getElementById("quizFeedback").textContent="Incorrect. "+q.ex;
+  document.getElementById("quizFeedback").className="status bad";
+ }
+ document.getElementById("score").textContent=quizScore+" / "+questions.length;
+ if(quizIndex<questions.length-1){
+  document.getElementById("nextBtn").style.display="inline-block";
+ }else{
+  document.getElementById("quizProgress").style.width="100%";
+  document.getElementById("quizFeedback").textContent+=" Quiz finished! Your score is "+quizScore+" out of "+questions.length+".";
+  document.getElementById("restartBtn").style.display="inline-block";
+ }
+}
+function nextQuestion(){
+ quizIndex++;
+ loadQuestion();
+}
+function restartQuiz(){
+ quizIndex=0;quizScore=0;loadQuestion();
+}
+loadQuestion();
+</script>
+</body>
+</html>
